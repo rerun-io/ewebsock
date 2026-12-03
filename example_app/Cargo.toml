@@ -30,3 +30,7 @@ tokio = { workspace = true, optional = true, features = ["macros", "rt-multi-thr
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen-futures.workspace = true
 web-sys.workspace = true # to access the DOM (to hide the loading text)
+
+[package.metadata.cargo-shear]
+# TODO (c-git): Remove this once we update to rust version >=1.96
+ignored = ["parlance"] # Need to set specific version requirement because of rust version 1.96 needed for 0.1.2

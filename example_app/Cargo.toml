@@ -16,6 +16,7 @@ tokio = ["ewebsock/tokio", "dep:tokio"]
 
 [dependencies]
 ewebsock = { workspace = true, features = ["tls", "rustls_ring"] }
+parlance = "=0.1.1" # Used by fonts. 0.1.2 needs rust version 1.96
 
 eframe.workspace = true
 env_logger.workspace = true

@@ -126,6 +126,26 @@ jobs:
           CLIPPY_CONF_DIR: "scripts/clippy_wasm" # Use scripts/clippy_wasm/clippy.toml
         run: cargo clippy --target wasm32-unknown-unknown --lib -- -D warnings
 
+      - name: Install wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+            tool: wasm-bindgen-cli
+
+      - name: Install Chrome and matching Chromedriver
+        run: |
+          wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt install -y ./google-chrome-stable_current_amd64.deb
+          CHROMEDRIVER_VERSION=$(curl -sS https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_STABLE)
+          wget -O chromedriver.zip "https://storage.googleapis.com/chrome-for-testing-public/${CHROMEDRIVER_VERSION}/linux64/chromedriver-linux64.zip"
+          unzip chromedriver.zip
+          sudo mv chromedriver-linux64/chromedriver /usr/local/bin/
+          sudo chmod +x /usr/local/bin/chromedriver
+
+      - name: Run wasm-bindgen tests
+        run: |
+            cd ewebsock
+            cargo test --target wasm32-unknown-unknown --lib
+
   # ---------------------------------------------------------------------------
 
   check_wasm64:

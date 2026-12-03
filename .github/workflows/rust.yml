@@ -129,7 +129,7 @@ jobs:
       - name: Install wasm-bindgen-cli
         uses: taiki-e/install-action@v2
         with:
-            tool: wasm-bindgen-cli
+          tool: wasm-bindgen-cli
 
       - name: Install Chrome and matching Chromedriver
         run: |
@@ -142,9 +142,12 @@ jobs:
           sudo chmod +x /usr/local/bin/chromedriver
 
       - name: Run wasm-bindgen tests
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
+          WASM_BINDGEN_TEST_HEADLESS: 1
         run: |
-            cd ewebsock
-            cargo test --target wasm32-unknown-unknown --lib
+          cd ewebsock
+          cargo test --target wasm32-unknown-unknown --lib
 
   # ---------------------------------------------------------------------------
 

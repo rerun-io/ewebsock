@@ -184,8 +184,8 @@ fn read_blob_message(
 ) -> ControlFlow<()> {
     // A higher-level alternative to this FileReader plumbing is gloo-file:
     // https://crates.io/crates/gloo-file
-    use wasm_bindgen::closure::Closure;
     use wasm_bindgen::JsCast as _;
+    use wasm_bindgen::closure::Closure;
 
     let file_reader = web_sys::FileReader::new().expect("Failed to create FileReader");
     let file_reader_clone = file_reader.clone();

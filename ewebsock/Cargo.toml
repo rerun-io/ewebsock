@@ -23,15 +23,39 @@ workspace = true
 [features]
 default = []
 
-## Enables the ring feature on the rustls create to allow connections from native apps to WSS.
+## Enables the ring feature on the rustls crate to allow connections from native apps to WSS.
 ## (Not needed if you supply your own CryptoProvider)
 rustls_ring = ["dep:rustls", "rustls/ring"]
 
 ## Enables tls support for native with rustls-tls-webpki-roots
-tls = ["tungstenite/rustls-tls-webpki-roots", "tokio-tungstenite?/rustls-tls-webpki-roots"]
+tls = [
+  "tungstenite/rustls-tls-webpki-roots",
+  "tokio-tungstenite?/rustls-tls-webpki-roots",
+  "dep:webpki-roots",
+  "yawc?/tls",
+]
 
 ## Enables tls support for native with rustls-tls-native-roots
-rustls-tls-native-roots = ["tungstenite/rustls-tls-native-roots", "tokio-tungstenite?/rustls-tls-native-roots"]
+rustls-tls-native-roots = [
+  "tungstenite/rustls-tls-native-roots",
+  "tokio-tungstenite?/rustls-tls-native-roots",
+  "dep:rustls-native-certs",
+  "yawc?/tls",
+]
+
+## Use yawc on native targets. Offer permessage-deflate and accept plain connections.
+## With `tokio`, use the caller's runtime. Otherwise run on a dedicated thread.
+yawc = [
+  "dep:async-stream",
+  "dep:yawc",
+  "dep:futures-util",
+  "dep:tokio",
+  "tokio?/macros",
+  "dep:tokio-rustls",
+  "dep:hyper",
+  "dep:hyper-util",
+  "dep:http-body-util",
+]
 
 ## Opt-in to the tokio executor.
 ##
@@ -39,7 +63,7 @@ rustls-tls-native-roots = ["tungstenite/rustls-tls-native-roots", "tokio-tungste
 ## but may yield lower latency and CPU usage
 ## when using `ws_connect`.
 ##
-## Will ignore any `ControlFlow::Break` returned from the `on_event` callback.
+## With tungstenite, this will ignore any `ControlFlow::Break` returned from the `on_event` callback.
 tokio = [
   "dep:async-stream",
   "dep:futures",
@@ -57,12 +81,21 @@ log.workspace = true
 rustls = { workspace = true, optional = true }
 tungstenite.workspace = true
 
-# Optional dependencies for feature "tokio":
+# Optional native runtime dependencies:
 async-stream = { workspace = true, optional = true }
 futures = { workspace = true, optional = true }
 futures-util = { workspace = true, optional = true, default-features = false, features = ["sink", "std"] }
 tokio = { workspace = true, features = ["rt", "sync"], optional = true }
 tokio-tungstenite = { workspace = true, optional = true }
+
+# Optional dependencies for feature "yawc":
+yawc = { version = "0.6", default-features = false, optional = true }
+hyper = { version = "1", features = ["client", "http1"], optional = true }
+hyper-util = { version = "0.1", features = ["tokio"], optional = true }
+http-body-util = { version = "0.1", optional = true }
+tokio-rustls = { version = "0.26", default-features = false, features = ["tls12"], optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
+webpki-roots = { version = "1", optional = true }
 
 # web:
 [target.'cfg(target_family = "wasm")'.dependencies]
@@ -76,3 +109,12 @@ ignored = ["rustls"] # Added to allow users to easily enable a crypto provider o
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 wasm-bindgen-futures.workspace = true
 wasm-bindgen-test = "0.3"
+
+[[bench]]
+name = "loopback"
+harness = false
+required-features = ["tokio"]
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+flate2 = "1"
+tokio = { workspace = true, features = ["rt-multi-thread"] }

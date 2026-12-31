@@ -22,6 +22,30 @@ while let Some(event) = receiver.try_recv() {
 }
 ```
 
+## Native backends
+
+Native builds use tungstenite by default. Enable `yawc` to use yawc 0.6
+for WebSocket frames. Both backends use a dedicated thread unless you
+enable `tokio` to use your runtime. Browser builds always use the browser API.
+
+```toml
+ewebsock = { version = "0.8", features = ["yawc"] }
+```
+
+With `yawc`, the client offers `permessage-deflate` and requests no context
+takeover in either direction. If the server omits the extension, the same
+connection carries plain frames. The client rejects unsupported responses.
+`Options::max_incoming_frame_size` limits each wire payload and the whole
+decoded message, including fragments. The default is 64 MiB.
+
+Use the final URL. The yawc backend does not follow redirects. For WSS,
+enable `tls` or `rustls-tls-native-roots` and either enable `rustls_ring`
+or install a rustls crypto provider. The send queue holds 1,000 messages.
+When full, it drops new messages and logs the count.
+
+See the [loopback measurements](ewebsock/benches/README.md) for the
+latency and frame size tradeoff.
+
 ## Testing
 
 First start the example echo server with:

@@ -16,23 +16,22 @@
 
 #![warn(missing_docs)] // let's keep ewebsock well-documented
 
-#[cfg(not(target_family = "wasm"))]
-#[cfg(not(feature = "tokio"))]
-mod native_tungstenite;
-
 use std::ops::ControlFlow;
 
 #[cfg(not(target_family = "wasm"))]
-#[cfg(not(feature = "tokio"))]
-pub use native_tungstenite::*;
+#[cfg_attr(feature = "yawc", path = "native_yawc/mod.rs")]
+#[cfg_attr(
+    all(not(feature = "yawc"), feature = "tokio"),
+    path = "native_tungstenite_tokio.rs"
+)]
+#[cfg_attr(
+    not(any(feature = "yawc", feature = "tokio")),
+    path = "native_tungstenite.rs"
+)]
+mod native;
 
 #[cfg(not(target_family = "wasm"))]
-#[cfg(feature = "tokio")]
-mod native_tungstenite_tokio;
-
-#[cfg(not(target_family = "wasm"))]
-#[cfg(feature = "tokio")]
-pub use native_tungstenite_tokio::*;
+pub use native::*;
 
 #[cfg(not(target_family = "wasm"))]
 mod tungstenite_common;
@@ -131,6 +130,8 @@ pub(crate) type EventHandler = Box<dyn Send + Fn(WsEvent) -> ControlFlow<()>>;
 pub struct Options {
     /// The maximum size of a single incoming message frame, in bytes.
     ///
+    /// With `yawc`, this also limits the decompressed message, including all fragments.
+    ///
     /// The primary reason for setting this to something other than [`usize::MAX`] is
     /// to prevent a malicious server from eating up all your RAM.
     ///
@@ -159,7 +160,8 @@ pub struct Options {
     ///
     /// Reads will block forever if this is set to `None` or `Some(Duration::ZERO)`.
     ///
-    /// Defaults to 10ms.
+    /// Defaults to 10ms. With `yawc`, only `ws_connect_blocking` uses this
+    /// timeout to check its outgoing channel. Other sends wake the socket task.
     pub read_timeout: Option<std::time::Duration>,
 }
 
